@@ -1,0 +1,926 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM Freelancers</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .tab-active {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: white;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+        }
+        .card-hover {
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+        }
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 0;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: modalSlideIn 0.3s ease-out;
+        }
+        @keyframes modalSlideIn {
+            from { transform: scale(0.9) translateY(-20px); opacity: 0; }
+            to { transform: scale(1) translateY(0); opacity: 1; }
+        }
+        .status-novo { background: #f3f4f6; color: #374151; }
+        .status-negociacao { background: #fef3c7; color: #d97706; }
+        .status-fechado { background: #d1fae5; color: #059669; }
+        .status-enviada { background: #dbeafe; color: #2563eb; }
+        .status-aceita { background: #d1fae5; color: #059669; }
+        .status-recusada { background: #fee2e2; color: #dc2626; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white shadow-sm border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-gradient-to-r from-blue-600 to-blue-800 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-users text-white"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-gray-900">CRM Freelancers</h1>
+                        <p class="text-sm text-gray-500">Sistema de Gestão</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="text-right">
+                        <p class="text-sm font-medium text-gray-900">João Silva</p>
+                        <p class="text-xs text-blue-600">Plano Pro</p>
+                    </div>
+                    <div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center">
+                        <i class="fas fa-user text-white text-sm"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="bg-white border-b border-gray-200 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex space-x-1 overflow-x-auto py-2">
+                <button onclick="showTab('painel')" class="tab-btn tab-active px-6 py-2 rounded-lg font-medium text-sm whitespace-nowrap">
+                    <i class="fas fa-chart-line mr-2"></i>Painel
+                </button>
+                <button onclick="showTab('leads')" class="tab-btn px-6 py-2 rounded-lg font-medium text-sm whitespace-nowrap text-gray-600 hover:bg-gray-100">
+                    <i class="fas fa-handshake mr-2"></i>Leads
+                </button>
+                <button onclick="showTab('propostas')" class="tab-btn px-6 py-2 rounded-lg font-medium text-sm whitespace-nowrap text-gray-600 hover:bg-gray-100">
+                    <i class="fas fa-file-contract mr-2"></i>Propostas
+                </button>
+                <button onclick="showTab('financeiro')" class="tab-btn px-6 py-2 rounded-lg font-medium text-sm whitespace-nowrap text-gray-600 hover:bg-gray-100">
+                    <i class="fas fa-chart-pie mr-2"></i>Financeiro
+                </button>
+                <button onclick="showTab('perfil')" class="tab-btn px-6 py-2 rounded-lg font-medium text-sm whitespace-nowrap text-gray-600 hover:bg-gray-100">
+                    <i class="fas fa-user-circle mr-2"></i>Perfil
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <!-- Painel Tab -->
+        <div id="painel-tab" class="tab-content fade-in">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-gray-900 mb-2">Painel de Controle</h2>
+                <p class="text-gray-600">Visão geral do seu negócio</p>
+            </div>
+            
+            <!-- Metrics Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="bg-white rounded-xl p-6 shadow-sm border card-hover">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600">Total de Leads</p>
+                            <p class="text-3xl font-bold text-gray-900" id="total-leads">12</p>
+                        </div>
+                        <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-handshake text-blue-600"></i>
+                        </div>
+                    </div>
+                    <p class="text-sm text-green-600 mt-2">
+                        <i class="fas fa-arrow-up mr-1"></i>+3 este mês
+                    </p>
+                </div>
+
+                <div class="bg-white rounded-xl p-6 shadow-sm border card-hover">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600">Propostas Enviadas</p>
+                            <p class="text-3xl font-bold text-gray-900" id="propostas-enviadas">8</p>
+                        </div>
+                        <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-paper-plane text-orange-600"></i>
+                        </div>
+                    </div>
+                    <p class="text-sm text-gray-500 mt-2">Aguardando resposta</p>
+                </div>
+
+                <div class="bg-white rounded-xl p-6 shadow-sm border card-hover">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600">Propostas Aceitas</p>
+                            <p class="text-3xl font-bold text-gray-900" id="propostas-aceitas">5</p>
+                        </div>
+                        <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-check-circle text-green-600"></i>
+                        </div>
+                    </div>
+                    <p class="text-sm text-green-600 mt-2">Taxa de 62.5%</p>
+                </div>
+
+                <div class="bg-white rounded-xl p-6 shadow-sm border card-hover">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600">Saldo do Mês</p>
+                            <p class="text-3xl font-bold text-green-600" id="saldo-mes">R$ 8.500</p>
+                        </div>
+                        <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-wallet text-purple-600"></i>
+                        </div>
+                    </div>
+                    <p class="text-sm text-gray-500 mt-2">Janeiro 2024</p>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white rounded-xl p-6 shadow-sm border">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Atividade Recente</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-check text-green-600 text-xs"></i>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-sm font-medium text-gray-900">Proposta aceita</p>
+                                <p class="text-xs text-gray-500">Site para Maria Santos - R$ 5.000</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-plus text-blue-600 text-xs"></i>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-sm font-medium text-gray-900">Novo lead adicionado</p>
+                                <p class="text-xs text-gray-500">Carlos Oliveira - Desenvolvimento de App</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <div class="w-8 h-8 bg-orange-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-paper-plane text-orange-600 text-xs"></i>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-sm font-medium text-gray-900">Proposta enviada</p>
+                                <p class="text-xs text-gray-500">E-commerce para Ana Silva - R$ 8.000</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl p-6 shadow-sm border">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Gráfico de Receitas</h3>
+                    <div class="h-40 bg-gradient-to-t from-blue-50 to-transparent rounded-lg flex items-end justify-center">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/f27392a9-2fe6-4bbd-afa4-3b8b7d34f87f.png" alt="Gráfico de barras mostrando crescimento mensal de receitas de R$ 3.000 em outubro para R$ 8.500 em janeiro, com barras azuis em degradê" class="rounded-lg" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Leads Tab -->
+        <div id="leads-tab" class="tab-content hidden fade-in">
+            <div class="flex justify-between items-center mb-6">
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-900 mb-2">Leads</h2>
+                    <p class="text-gray-600">Gerencie seus potenciais clientes</p>
+                </div>
+                <button onclick="openModal('leadModal')" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium flex items-center space-x-2">
+                    <i class="fas fa-plus"></i>
+                    <span>Novo Lead</span>
+                </button>
+            </div>
+
+            <!-- Leads List -->
+            <div class="bg-white rounded-xl shadow-sm border overflow-hidden">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 p-6" id="leads-container">
+                    <!-- Lead cards will be inserted here by JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Propostas Tab -->
+        <div id="propostas-tab" class="tab-content hidden fade-in">
+            <div class="flex justify-between items-center mb-6">
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-900 mb-2">Propostas</h2>
+                    <p class="text-gray-600">Acompanhe suas propostas comerciais</p>
+                </div>
+                <button onclick="openModal('propostaModal')" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium flex items-center space-x-2">
+                    <i class="fas fa-plus"></i>
+                    <span>Nova Proposta</span>
+                </button>
+            </div>
+
+            <!-- Propostas List -->
+            <div class="bg-white rounded-xl shadow-sm border overflow-hidden">
+                <div class="space-y-4 p-6" id="propostas-container">
+                    <!-- Proposal cards will be inserted here by JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Financeiro Tab -->
+        <div id="financeiro-tab" class="tab-content hidden fade-in">
+            <div class="flex justify-between items-center mb-6">
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-900 mb-2">Financeiro</h2>
+                    <p class="text-gray-600">Controle suas finanças</p>
+                </div>
+                <button onclick="openModal('financeiroModal')" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium flex items-center space-x-2">
+                    <i class="fas fa-plus"></i>
+                    <span>Nova Entrada</span>
+                </button>
+            </div>
+
+            <!-- Financial Summary -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                <div class="bg-white rounded-xl p-6 shadow-sm border">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600">Total de Entradas</p>
+                            <p class="text-2xl font-bold text-green-600" id="total-entradas">R$ 12.500</p>
+                        </div>
+                        <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-arrow-up text-green-600"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl p-6 shadow-sm border">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600">Total de Saídas</p>
+                            <p class="text-2xl font-bold text-red-600" id="total-saidas">R$ 4.000</p>
+                        </div>
+                        <div class="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-arrow-down text-red-600"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl p-6 shadow-sm border">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600">Saldo Atual</p>
+                            <p class="text-2xl font-bold text-blue-600" id="saldo-atual">R$ 8.500</p>
+                        </div>
+                        <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-wallet text-blue-600"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Financial Transactions -->
+            <div class="bg-white rounded-xl shadow-sm border overflow-hidden">
+                <div class="p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Movimentações</h3>
+                    <div class="space-y-3" id="financeiro-container">
+                        <!-- Financial entries will be inserted here by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Perfil Tab -->
+        <div id="perfil-tab" class="tab-content hidden fade-in">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-gray-900 mb-2">Meu Perfil</h2>
+                <p class="text-gray-600">Informações da sua conta</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white rounded-xl p-6 shadow-sm border">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Informações Pessoais</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Nome Completo</label>
+                            <input type="text" value="João Silva" class="w-full p-3 border border-gray-300 rounded-lg bg-gray-50" readonly>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                            <input type="email" value="joao@email.com" class="w-full p-3 border border-gray-300 rounded-lg bg-gray-50" readonly>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Data de Inscrição</label>
+                            <input type="text" value="15 de Janeiro, 2024" class="w-full p-3 border border-gray-300 rounded-lg bg-gray-50" readonly>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl p-6 shadow-sm border">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Assinatura</h3>
+                    <div class="text-center py-6">
+                        <div class="w-16 h-16 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-crown text-white text-xl"></i>
+                        </div>
+                        <h4 class="text-xl font-bold text-gray-900 mb-2">Plano Pro</h4>
+                        <p class="text-gray-600 mb-4">Todos os recursos incluídos</p>
+                        <div class="flex items-center justify-center space-x-2 text-green-600">
+                            <i class="fas fa-check-circle"></i>
+                            <span class="text-sm font-medium">Pagamento em Dia</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Lead Modal -->
+    <div id="leadModal" class="modal">
+        <div class="modal-content">
+            <div class="bg-gray-50 px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+                <h3 class="text-lg font-semibold text-gray-900" id="leadModalTitle">Novo Lead</h3>
+                <button onclick="closeModal('leadModal')" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="p-6">
+                <form id="leadForm">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Nome do Lead *</label>
+                            <input type="text" id="leadNome" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="Digite o nome do lead">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Email do Lead *</label>
+                            <input type="email" id="leadEmail" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="email@exemplo.com">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Telefone</label>
+                            <input type="tel" id="leadTelefone" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="(11) 99999-9999">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Etapa *</label>
+                            <select id="leadEtapa" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                                <option value="">Selecione uma etapa</option>
+                                <option value="Novo">Novo</option>
+                                <option value="Em negociação">Em negociação</option>
+                                <option value="Fechado">Fechado</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="flex justify-end space-x-3 mt-6 pt-4 border-t border-gray-200">
+                        <button type="button" onclick="closeModal('leadModal')" class="px-4 py-2 text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg font-medium">
+                            Cancelar
+                        </button>
+                        <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium">
+                            <i class="fas fa-save mr-2"></i>Salvar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Proposta Modal -->
+    <div id="propostaModal" class="modal">
+        <div class="modal-content">
+            <div class="bg-gray-50 px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+                <h3 class="text-lg font-semibold text-gray-900">Nova Proposta</h3>
+                <button onclick="closeModal('propostaModal')" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="p-6">
+                <form id="propostaForm">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Título *</label>
+                            <input type="text" id="propostaTitulo" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="Descreva o projeto">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Valor (R$) *</label>
+                            <input type="number" id="propostaValor" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="0,00" step="0.01">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Status *</label>
+                            <select id="propostaStatus" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                                <option value="">Selecione um status</option>
+                                <option value="Enviada">Enviada</option>
+                                <option value="Aceita">Aceita</option>
+                                <option value="Recusada">Recusada</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Link da Proposta</label>
+                            <input type="url" id="propostaLink" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="https://proposta.exemplo.com">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Lead *</label>
+                            <select id="propostaLead" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                                <option value="">Selecione um lead</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="flex justify-end space-x-3 mt-6 pt-4 border-t border-gray-200">
+                        <button type="button" onclick="closeModal('propostaModal')" class="px-4 py-2 text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg font-medium">
+                            Cancelar
+                        </button>
+                        <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium">
+                            <i class="fas fa-save mr-2"></i>Salvar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Financeiro Modal -->
+    <div id="financeiroModal" class="modal">
+        <div class="modal-content">
+            <div class="bg-gray-50 px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+                <h3 class="text-lg font-semibold text-gray-900">Nova Movimentação</h3>
+                <button onclick="closeModal('financeiroModal')" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="p-6">
+                <form id="financeiroForm">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Tipo *</label>
+                            <select id="financeiroTipo" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                                <option value="">Selecione o tipo</option>
+                                <option value="Entrada">Entrada</option>
+                                <option value="Saída">Saída</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Valor (R$) *</label>
+                            <input type="number" id="financeiroValor" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="0,00" step="0.01">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Categoria *</label>
+                            <input type="text" id="financeiroCategoria" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="Ex: Pagamento de Cliente">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Data *</label>
+                            <input type="date" id="financeiroData" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                    </div>
+                    <div class="flex justify-end space-x-3 mt-6 pt-4 border-t border-gray-200">
+                        <button type="button" onclick="closeModal('financeiroModal')" class="px-4 py-2 text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg font-medium">
+                            Cancelar
+                        </button>
+                        <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium">
+                            <i class="fas fa-save mr-2"></i>Salvar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Toast -->
+    <div id="successToast" class="fixed bottom-4 right-4 bg-green-600 text-white px-6 py-3 rounded-lg shadow-lg hidden">
+        <div class="flex items-center space-x-2">
+            <i class="fas fa-check-circle"></i>
+            <span id="toastMessage">Operação realizada com sucesso!</span>
+        </div>
+    </div>
+
+    <script>
+        // Data Storage
+        let leads = [
+            { id: 1, nome: "Maria Santos", email: "maria@empresa.com", telefone: "(11) 99999-9999", etapa: "Em negociação" },
+            { id: 2, nome: "Carlos Oliveira", email: "carlos@startup.com", telefone: "(21) 98888-8888", etapa: "Novo" },
+            { id: 3, nome: "Ana Silva", email: "ana@comercio.com", telefone: "(31) 97777-7777", etapa: "Fechado" }
+        ];
+
+        let propostas = [
+            { id: 1, titulo: "Desenvolvimento de Site Institucional", valor: 5000, status: "Aceita", link: "https://proposta.exemplo.com/123", leadId: 1 },
+            { id: 2, titulo: "App Mobile para Delivery", valor: 12000, status: "Enviada", link: "https://proposta.exemplo.com/456", leadId: 2 },
+            { id: 3, titulo: "E-commerce Completo", valor: 8000, status: "Em negociação", link: "https://proposta.exemplo.com/789", leadId: 3 }
+        ];
+
+        let financeiro = [
+            { id: 1, tipo: "Entrada", valor: 5000, categoria: "Pagamento de Cliente", data: "2024-01-20" },
+            { id: 2, tipo: "Entrada", valor: 2500, categoria: "Freelance", data: "2024-01-15" },
+            { id: 3, tipo: "Saída", valor: 1500, categoria: "Ferramentas", data: "2024-01-10" },
+            { id: 4, tipo: "Saída", valor: 800, categoria: "Marketing", data: "2024-01-05" }
+        ];
+
+        // UI Functions
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.add('hidden');
+            });
+            
+            // Remove active class from all tab buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('tab-active');
+                btn.classList.add('text-gray-600', 'hover:bg-gray-100');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName + '-tab').classList.remove('hidden');
+            
+            // Add active class to clicked button
+            event.target.classList.add('tab-active');
+            event.target.classList.remove('text-gray-600', 'hover:bg-gray-100');
+            
+            // Load data for the tab
+            if (tabName === 'leads') loadLeads();
+            if (tabName === 'propostas') loadPropostas();
+            if (tabName === 'financeiro') loadFinanceiro();
+        }
+
+        function openModal(modalId) {
+            document.getElementById(modalId).style.display = 'block';
+            if (modalId === 'propostaModal') {
+                loadLeadsForSelect();
+            }
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+            // Reset forms
+            if (modalId === 'leadModal') document.getElementById('leadForm').reset();
+            if (modalId === 'propostaModal') document.getElementById('propostaForm').reset();
+            if (modalId === 'financeiroModal') document.getElementById('financeiroForm').reset();
+        }
+
+        function showToast(message) {
+            document.getElementById('toastMessage').textContent = message;
+            document.getElementById('successToast').classList.remove('hidden');
+            setTimeout(() => {
+                document.getElementById('successToast').classList.add('hidden');
+            }, 3000);
+        }
+
+        // Data Loading Functions
+        function loadLeads() {
+            const container = document.getElementById('leads-container');
+            container.innerHTML = '';
+            
+            leads.forEach(lead => {
+                const statusClass = lead.etapa === 'Novo' ? 'status-novo' : 
+                                  lead.etapa === 'Em negociação' ? 'status-negociacao' : 'status-fechado';
+                
+                const card = `
+                    <div class="bg-gray-50 rounded-lg p-4 border card-hover">
+                        <div class="flex justify-between items-start mb-3">
+                            <h4 class="font-semibold text-gray-900">${lead.nome}</h4>
+                            <span class="px-2 py-1 rounded-full text-xs font-medium ${statusClass}">${lead.etapa}</span>
+                        </div>
+                        <div class="space-y-2 text-sm text-gray-600">
+                            <p><i class="fas fa-envelope mr-2"></i>${lead.email}</p>
+                            <p><i class="fas fa-phone mr-2"></i>${lead.telefone}</p>
+                        </div>
+                        <div class="flex justify-end space-x-2 mt-4">
+                            <button onclick="editLead(${lead.id})" class="text-blue-600 hover:text-blue-800">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button onclick="deleteLead(${lead.id})" class="text-red-600 hover:text-red-800">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += card;
+            });
+        }
+
+        function loadPropostas() {
+            const container = document.getElementById('propostas-container');
+            container.innerHTML = '';
+            
+            propostas.forEach(proposta => {
+                const lead = leads.find(l => l.id === proposta.leadId);
+                const statusClass = proposta.status === 'Enviada' ? 'status-enviada' : 
+                                  proposta.status === 'Aceita' ? 'status-aceita' : 'status-recusada';
+                
+                const card = `
+                    <div class="bg-gray-50 rounded-lg p-4 border card-hover">
+                        <div class="flex justify-between items-start mb-3">
+                            <div>
+                                <h4 class="font-semibold text-gray-900">${proposta.titulo}</h4>
+                                <p class="text-sm text-gray-600">Para: ${lead ? lead.nome : 'Lead não encontrado'}</p>
+                            </div>
+                            <span class="px-2 py-1 rounded-full text-xs font-medium ${statusClass}">${proposta.status}</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <div class="text-lg font-bold text-green-600">R$ ${proposta.valor.toLocaleString('pt-BR')}</div>
+                            <div class="flex space-x-2">
+                                ${proposta.link ? `<a href="${proposta.link}" target="_blank" class="text-blue-600 hover:text-blue-800"><i class="fas fa-external-link-alt"></i></a>` : ''}
+                                <button onclick="editProposta(${proposta.id})" class="text-blue-600 hover:text-blue-800">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button onclick="deleteProposta(${proposta.id})" class="text-red-600 hover:text-red-800">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += card;
+            });
+        }
+
+        function loadFinanceiro() {
+            const container = document.getElementById('financeiro-container');
+            container.innerHTML = '';
+            
+            financeiro.forEach(item => {
+                const isEntrada = item.tipo === 'Entrada';
+                const iconClass = isEntrada ? 'fa-arrow-up text-green-600' : 'fa-arrow-down text-red-600';
+                const valorClass = isEntrada ? 'text-green-600' : 'text-red-600';
+                const bgClass = isEntrada ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200';
+                
+                const card = `
+                    <div class="${bgClass} rounded-lg p-4 border">
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-8 h-8 bg-white rounded-full flex items-center justify-center">
+                                    <i class="fas ${iconClass}"></i>
+                                </div>
+                                <div>
+                                    <p class="font-medium text-gray-900">${item.categoria}</p>
+                                    <p class="text-sm text-gray-600">${formatDate(item.data)}</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <p class="font-bold ${valorClass}">R$ ${item.valor.toLocaleString('pt-BR')}</p>
+                                <div class="flex space-x-2 mt-1">
+                                    <button onclick="editFinanceiro(${item.id})" class="text-blue-600 hover:text-blue-800">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button onclick="deleteFinanceiro(${item.id})" class="text-red-600 hover:text-red-800">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += card;
+            });
+        }
+
+        function loadLeadsForSelect() {
+            const select = document.getElementById('propostaLead');
+            select.innerHTML = '<option value="">Selecione um lead</option>';
+            
+            leads.forEach(lead => {
+                select.innerHTML += `<option value="${lead.id}">${lead.nome}</option>`;
+            });
+        }
+
+        // CRUD Functions
+        function addLead(leadData) {
+            const newId = Math.max(...leads.map(l => l.id)) + 1;
+            leads.push({ id: newId, ...leadData });
+            loadLeads();
+            closeModal('leadModal');
+            showToast('Lead adicionado com sucesso!');
+        }
+
+        function editLead(id) {
+            const lead = leads.find(l => l.id === id);
+            if (lead) {
+                document.getElementById('leadNome').value = lead.nome;
+                document.getElementById('leadEmail').value = lead.email;
+                document.getElementById('leadTelefone').value = lead.telefone;
+                document.getElementById('leadEtapa').value = lead.etapa;
+                document.getElementById('leadModalTitle').textContent = 'Editar Lead';
+                
+                // Store edit mode
+                document.getElementById('leadForm').dataset.editId = id;
+                openModal('leadModal');
+            }
+        }
+
+        function deleteLead(id) {
+            if (confirm('Tem certeza que deseja excluir este lead?')) {
+                leads = leads.filter(l => l.id !== id);
+                loadLeads();
+                showToast('Lead excluído com sucesso!');
+            }
+        }
+
+        function addProposta(propostaData) {
+            const newId = Math.max(...propostas.map(p => p.id)) + 1;
+            propostas.push({ id: newId, ...propostaData });
+            loadPropostas();
+            closeModal('propostaModal');
+            showToast('Proposta adicionada com sucesso!');
+        }
+
+        function editProposta(id) {
+            const proposta = propostas.find(p => p.id === id);
+            if (proposta) {
+                document.getElementById('propostaTitulo').value = proposta.titulo;
+                document.getElementById('propostaValor').value = proposta.valor;
+                document.getElementById('propostaStatus').value = proposta.status;
+                document.getElementById('propostaLink').value = proposta.link || '';
+                document.getElementById('propostaLead').value = proposta.leadId;
+                
+                document.getElementById('propostaForm').dataset.editId = id;
+                loadLeadsForSelect();
+                openModal('propostaModal');
+            }
+        }
+
+        function deleteProposta(id) {
+            if (confirm('Tem certeza que deseja excluir esta proposta?')) {
+                propostas = propostas.filter(p => p.id !== id);
+                loadPropostas();
+                showToast('Proposta excluída com sucesso!');
+            }
+        }
+
+        function addFinanceiro(financeiroData) {
+            const newId = Math.max(...financeiro.map(f => f.id)) + 1;
+            financeiro.push({ id: newId, ...financeiroData });
+            loadFinanceiro();
+            updateMetrics();
+            closeModal('financeiroModal');
+            showToast('Movimentação adicionada com sucesso!');
+        }
+
+        function editFinanceiro(id) {
+            const item = financeiro.find(f => f.id === id);
+            if (item) {
+                document.getElementById('financeiroTipo').value = item.tipo;
+                document.getElementById('financeiroValor').value = item.valor;
+                document.getElementById('financeiroCategoria').value = item.categoria;
+                document.getElementById('financeiroData').value = item.data;
+                
+                document.getElementById('financeiroForm').dataset.editId = id;
+                openModal('financeiroModal');
+            }
+        }
+
+        function deleteFinanceiro(id) {
+            if (confirm('Tem certeza que deseja excluir esta movimentação?')) {
+                financeiro = financeiro.filter(f => f.id !== id);
+                loadFinanceiro();
+                updateMetrics();
+                showToast('Movimentação excluída com sucesso!');
+            }
+        }
+
+        // Helper Functions
+        function formatDate(dateStr) {
+            return new Date(dateStr).toLocaleDateString('pt-BR');
+        }
+
+        function updateMetrics() {
+            const totalEntradas = financeiro.filter(f => f.tipo === 'Entrada').reduce((sum, f) => sum + f.valor, 0);
+            const totalSaidas = financeiro.filter(f => f.tipo === 'Saída').reduce((sum, f) => sum + f.valor, 0);
+            const saldo = totalEntradas - totalSaidas;
+
+            document.getElementById('total-entradas').textContent = `R$ ${totalEntradas.toLocaleString('pt-BR')}`;
+            document.getElementById('total-saidas').textContent = `R$ ${totalSaidas.toLocaleString('pt-BR')}`;
+            document.getElementById('saldo-atual').textContent = `R$ ${saldo.toLocaleString('pt-BR')}`;
+            document.getElementById('saldo-mes').textContent = `R$ ${saldo.toLocaleString('pt-BR')}`;
+            
+            document.getElementById('total-leads').textContent = leads.length;
+            document.getElementById('propostas-enviadas').textContent = propostas.filter(p => p.status === 'Enviada').length;
+            document.getElementById('propostas-aceitas').textContent = propostas.filter(p => p.status === 'Aceita').length;
+        }
+
+        // Form Handlers
+        document.getElementById('leadForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            const leadData = {
+                nome: document.getElementById('leadNome').value,
+                email: document.getElementById('leadEmail').value,
+                telefone: document.getElementById('leadTelefone').value,
+                etapa: document.getElementById('leadEtapa').value
+            };
+
+            const editId = this.dataset.editId;
+            if (editId) {
+                const leadIndex = leads.findIndex(l => l.id == editId);
+                leads[leadIndex] = { ...leads[leadIndex], ...leadData };
+                delete this.dataset.editId;
+                document.getElementById('leadModalTitle').textContent = 'Novo Lead';
+                showToast('Lead atualizado com sucesso!');
+            } else {
+                addLead(leadData);
+            }
+        });
+
+        document.getElementById('propostaForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const propostaData = {
+                titulo: document.getElementById('propostaTitulo').value,
+                valor: parseFloat(document.getElementById('propostaValor').value),
+                status: document.getElementById('propostaStatus').value,
+                link: document.getElementById('propostaLink').value,
+                leadId: parseInt(document.getElementById('propostaLead').value)
+            };
+
+            const editId = this.dataset.editId;
+            if (editId) {
+                const propostaIndex = propostas.findIndex(p => p.id == editId);
+                propostas[propostaIndex] = { ...propostas[propostaIndex], ...propostaData };
+                delete this.dataset.editId;
+                showToast('Proposta atualizada com sucesso!');
+            } else {
+                addProposta(propostaData);
+            }
+            loadPropostas();
+        });
+
+        document.getElementById('financeiroForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const financeiroData = {
+                tipo: document.getElementById('financeiroTipo').value,
+                valor: parseFloat(document.getElementById('financeiroValor').value),
+                categoria: document.getElementById('financeiroCategoria').value,
+                data: document.getElementById('financeiroData').value
+            };
+
+            const editId = this.dataset.editId;
+            if (editId) {
+                const financeiroIndex = financeiro.findIndex(f => f.id == editId);
+                financeiro[financeiroIndex] = { ...financeiro[financeiroIndex], ...financeiroData };
+                delete this.dataset.editId;
+                showToast('Movimentação atualizada com sucesso!');
+            } else {
+                addFinanceiro(financeiroData);
+            }
+        });
+
+        // Initialize App
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set today's date as default
+            document.getElementById('financeiroData').value = new Date().toISOString().split('T')[0];
+            
+            // Load initial data
+            loadLeads();
+            updateMetrics();
+            
+            // Close modals when clicking outside
+            window.onclick = function(event) {
+                const modals = document.querySelectorAll('.modal');
+                modals.forEach(modal => {
+                    if (event.target === modal) {
+                        modal.style.display = 'none';
+                    }
+                });
+            }
+        });
+
+        // Tab Navigation with Keyboard
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.modal').forEach(modal => {
+                    modal.style.display = 'none';
+                });
+            }
+        });
+    </script>
+</body>
+</html>
+
+
